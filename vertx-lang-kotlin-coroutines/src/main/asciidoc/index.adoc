@@ -275,6 +275,10 @@ The Vert.x Web `Router` and `Route` objects are extended with support for corout
 include::Example.kt[tags=usingCoroutineRouter]
 ----
 
+Cancelling the coroutine running a `coHandler` does not fail the routing context or send a response.
+If you cancel a handler while the request is still open, make sure to end the response or close the connection.
+If only an awaited operation is cancelled and the handler is still active, `coHandler` passes the unhandled `CancellationException` to `RoutingContext.fail`.
+
 [TIP]
 ====
 The scope function is not necessary if the surrounding type implements `io.vertx.kotlin.coroutines.CoroutineRouterSupport`

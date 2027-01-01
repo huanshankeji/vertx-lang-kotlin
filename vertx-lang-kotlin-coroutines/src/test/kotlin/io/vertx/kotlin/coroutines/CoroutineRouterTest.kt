@@ -25,8 +25,13 @@ import io.vertx.ext.unit.TestContext
 import io.vertx.ext.unit.junit.VertxUnitRunner
 import io.vertx.ext.web.Router
 import io.vertx.ext.web.RoutingContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.job
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -57,6 +62,22 @@ class CoroutineRouterTest {
   fun `test CoroutineRoute supports suspending handler`(testContext: TestContext) {
     doTest(testContext, "/suspendingHandler") { resp ->
       testContext.assertEquals(200, resp.statusCode())
+    }
+  }
+
+  // The tests below were written by Codex and have not been carefully reviewed by a human developer.
+  @Test
+  fun `cancelling a suspended handler does not fail the route`(testContext: TestContext) {
+    doTest(testContext, "/cancelHandler") { resp ->
+      testContext.assertEquals(204, resp.statusCode())
+    }
+  }
+
+  // The tests below were written by Codex and have not been carefully reviewed by a human developer.
+  @Test
+  fun `awaiting a cancelled operation fails the route while the handler is active`(testContext: TestContext) {
+    doTest(testContext, "/cancelOperation") { resp ->
+      testContext.assertEquals(503, resp.statusCode())
     }
   }
 
@@ -133,6 +154,31 @@ class TestVerticle : CoroutineVerticle(), CoroutineRouterSupport {
         rc.end()
       } else {
         rc.fail(500)
+      }
+    }
+    // These test routes were written by Codex and have not been carefully reviewed by a human developer.
+    router.get("/cancelHandler").coHandler { rc ->
+      val handler = currentCoroutineContext().job
+      handler.invokeOnCompletion {
+        // The test owns the response once the cancelled handler has stopped.
+        if (!rc.failed()) rc.response().setStatusCode(204).end()
+      }
+      vertx.runOnContext { handler.cancel() }
+      awaitCancellation()
+    }
+    router.get("/cancelOperation").coHandler { rc ->
+      currentCoroutineContext().job.invokeOnCompletion {
+        // A swallowed failure must fail the assertion instead of leaving the client waiting.
+        if (!rc.failed()) rc.end()
+      }
+      val operation = CompletableDeferred<Unit>()
+      operation.cancel()
+      operation.await()
+    }.failureHandler { rc ->
+      if (rc.failure() is CancellationException) {
+        rc.response().setStatusCode(503).end()
+      } else {
+        rc.next()
       }
     }
     router.get("/suspendingRespond").coRespond { rc ->

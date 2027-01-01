@@ -19,7 +19,9 @@ import io.vertx.core.internal.VertxInternal
 import io.vertx.ext.web.Route
 import io.vertx.ext.web.Router
 import io.vertx.ext.web.RoutingContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
@@ -72,6 +74,10 @@ interface CoroutineRouterSupport : CoroutineScope {
   /**
    * Similar to [Route.handler] but using a suspending [requestHandler].
    *
+   * Cancelling the handler coroutine does not fail the routing context.
+   * If an awaited operation is cancelled while the handler is still active,
+   * its unhandled [CancellationException] is passed to [RoutingContext.fail].
+   *
    * The coroutine context is inherited from the [CoroutineScope].
    * Additional context elements can be specified with the [context] argument.
    *
@@ -85,6 +91,7 @@ interface CoroutineRouterSupport : CoroutineScope {
       try {
         requestHandler(it)
       } catch (t: Throwable) {
+        if (t is CancellationException) ensureActive()
         it.fail(t)
       }
     }
