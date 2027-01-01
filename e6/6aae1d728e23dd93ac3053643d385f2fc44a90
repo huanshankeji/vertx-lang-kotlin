@@ -1,0 +1,24 @@
+vertx-lang-kotlin-coroutines/src/main/asciidoc/index.adoc
+  s_b619419f6b769e::t_505cdcd41f7581 278-281
+vertx-lang-kotlin-coroutines/src/test/kotlin/io/vertx/kotlin/coroutines/CoroutineRouterTest.kt
+  s_b619419f6b769e::t_c041a458deefc7 28-29,31-32,34,68-79,81-83,159-174,176-177,183
+  s_b619419f6b769e::t_861243ce372ee7 80,175,178-182
+vertx-lang-kotlin-coroutines/src/main/java/io/vertx/kotlin/coroutines/CoroutineRouterSupport.kt
+  s_b619419f6b769e::t_3f5eee71b3a01f 22,24,77-80,94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e66aae1d728e23dd93ac3053643d385f2fc44a90",
+  "prompts": {},
+  "sessions": {
+    "s_b619419f6b769e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c0f5-31d4-7092-ad01-8437c4ee8415",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Yongshun Ye <shreckye@gmail.com>"
+    }
+  }
+}
