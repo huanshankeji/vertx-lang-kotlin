@@ -65,7 +65,6 @@ class CoroutineRouterTest {
     }
   }
 
-  // The tests below were written by Codex and have not been carefully reviewed by a human developer.
   @Test
   fun `cancelling a suspended handler does not fail the route`(testContext: TestContext) {
     doTest(testContext, "/cancelHandler") { resp ->
@@ -73,7 +72,6 @@ class CoroutineRouterTest {
     }
   }
 
-  // The tests below were written by Codex and have not been carefully reviewed by a human developer.
   @Test
   fun `awaiting a cancelled operation fails the route while the handler is active`(testContext: TestContext) {
     doTest(testContext, "/cancelOperation") { resp ->
@@ -156,7 +154,6 @@ class TestVerticle : CoroutineVerticle(), CoroutineRouterSupport {
         rc.fail(500)
       }
     }
-    // These test routes were written by Codex and have not been carefully reviewed by a human developer.
     router.get("/cancelHandler").coHandler { rc ->
       val handler = currentCoroutineContext().job
       handler.invokeOnCompletion {
